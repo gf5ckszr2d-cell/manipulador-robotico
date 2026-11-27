@@ -11,18 +11,59 @@ Código de banco para un SCARA neumático con dos motores paso a paso, cámara y
 
 ## Conexionado previsto para el WROOM-32D
 
-| Dispositivo | GPIO / señal |
+### Driver 1 (A4988, NEMA 1)
+
+| Pin | Conexión |
 |---|---|
-| NEMA 1 / A4988 | GPIO 25 STEP, GPIO 26 DIR |
-| NEMA 2 / A4988 | GPIO 32 STEP, GPIO 33 DIR |
-| Bomba / L298N | GPIO 27 ENA, quitar jumper ENA |
-| AS5600 eje 1 / I²C 0 | GPIO 13 SDA, GPIO 14 SCL |
-| AS5600 eje 2 / I²C 1 | GPIO 21 SDA, GPIO 22 SCL |
-| ESP32-CAM por ESP-NOW | Sin GPIO de señal |
-| ESP32-CAM por UART alternativo | CAM TX → WROOM GPIO 16 RX. CAM RX ← WROOM GPIO 17 TX opcional. GND común |
+| STEP / DIR | GPIO 25 / GPIO 26 |
+| VDD / GND lógico | 3V3 del WROOM / GND común |
+| RESET y SLEEP | Unidos a 3V3 |
+| EN | GND |
+| MS1, MS2 y MS3 | Sin conectar, paso completo |
+| VMOT / GND de potencia | Positivo / negativo de la fuente de motores |
+| 1A–1B / 2A–2B | Primera / segunda bobina del NEMA 1 |
 
-Cada AS5600 (0x36) va en su bus, con pull-ups a 3,3 V y tierra común. En el WROOM no hace falta multiplexor. Mantener el retorno UART desconectado al programar la CAM. Este pinout es la propuesta de integración; el firmware actual del WROOM solo implementa el primer NEMA. Faltan la adaptación de dos buses al WROOM, la integración con el detector real de la cámara y la prueba del conjunto.
+### Driver 2 (A4988, NEMA 2)
 
-Para cada A4988 alimentar VDD a 3,3 V, unir las tierras, mantener RESET/SLEEP en alto y conectar cada bobina a su par de salidas. VMOT va a la fuente del motor, con condensador cerca del driver. Dejar MS1–MS3 libres para paso completo. EN a GND mantiene el motor energizado. Ajustar corriente y cablear siempre con ambas fuentes apagadas; nunca desconectar bobinas con el driver alimentado.
+| Pin | Conexión |
+|---|---|
+| STEP / DIR | GPIO 32 / GPIO 33 |
+| VDD / GND lógico | 3V3 del WROOM / GND común |
+| RESET y SLEEP | Unidos a 3V3 |
+| EN | GND |
+| MS1, MS2 y MS3 | Sin conectar, paso completo |
+| VMOT / GND de potencia | Positivo / negativo de la fuente de motores |
+| 1A–1B / 2A–2B | Primera / segunda bobina del NEMA 2 |
 
-Para el L298N usar IN1 a 3,3 V e IN2 a GND, la bomba entre OUT1 y OUT2 y la fuente de potencia correspondiente. Colocar 10 kΩ de ENA a GND. El tiempo definitivo de llenado y la secuencia neumática quedan pendientes de la prueba física.
+Colocar un condensador electrolítico de al menos 47 µF junto a VMOT y GND de cada A4988. Con EN a GND los motores siguen energizados en reposo. Medir de nuevo VREF si cambió VDD. Apagar la fuente de potencia y desconectar el USB antes de cambiar conexiones. [Referencia del A4988](https://www.pololu.com/product/1182).
+
+### Encoders AS5600
+
+| Dispositivo | SDA | SCL | Alimentación |
+|---|---|---|---|
+| Encoder 1, I²C 0 | GPIO 13 | GPIO 14 | 3V3 y GND |
+| Encoder 2, I²C 1 | GPIO 21 | GPIO 22 | 3V3 y GND |
+
+Cada AS5600 tiene dirección 0x36. Mantener los buses separados y usar pull-ups a 3,3 V en ambos buses. Si los módulos no las incluyen, usar 4,7 kΩ por línea como punto de partida para cables cortos. OUT queda libre en ambos módulos. [Dos buses I²C del ESP32](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-reference/peripherals/i2c.html).
+
+### Bomba (L298N, canal A)
+
+| Pin | Conexión |
+|---|---|
+| ENA | GPIO 27, con el jumper de ENA retirado y 10 kΩ hacia GND |
+| IN1 / IN2 | 3V3 / GND |
+| OUT1 / OUT2 | Bomba DC, respetando polaridad |
+| VS / GND | Fuente externa de la bomba / GND común |
+| 5V | Dejar el borne libre si el regulador integrado está habilitado y la fuente está dentro del rango admitido por el módulo. Con regulador deshabilitado, alimentar la lógica según el pinout del módulo. |
+
+El WROOM se alimenta por USB. Mantener GND común. [Datos eléctricos del L298](https://www.st.com/resource/en/datasheet/cd00000240.pdf).
+
+### ESP32-CAM
+
+| Enlace | Conexión |
+|---|---|
+| ESP-NOW | Sin cables de señal |
+| UART, aviso de vaso | CAM U0T/TX a GPIO 16 RX del WROOM, más GND común |
+| UART, retorno opcional | GPIO 17 TX del WROOM a CAM U0R/RX. Desconectar el retorno al programar la cámara. |
+
+El firmware del WROOM publicado controla un solo NEMA. Este pinout documenta el montaje completo previsto. Quedan pendientes la adaptación de los dos buses al firmware del WROOM, la integración de la cámara y la prueba conjunta. Los tiempos de llenado y la secuencia neumática se calibrarán en el montaje.
