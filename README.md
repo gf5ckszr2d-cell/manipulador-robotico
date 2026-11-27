@@ -9,6 +9,8 @@ Código de banco para un SCARA neumático con dos motores paso a paso, cámara y
 - **Simulink:** abrir `Control_PID_Simulink/DrinkBot_PID_Basico.slx` desde MATLAB R2024b y pulsar Run. También se puede ejecutar `abrir_pid_drinkbot` desde esa carpeta. Es la simulación de dos PID con una planta aproximada. El modelo acoplado `Prueba_ESP32_C3/modelo_scara.m` es una función MATLAB separada y no carga automáticamente en el diagrama. No hay LQR ajustado al robot.
 - `Calculo_Dinamica/resultados.json` conserva solo la muestra de inercia que necesita el script para regenerar el SLX.
 
+**Prueba con dos encoders y LQR:** abre [WROOM_32D_Calibracion](WROOM_32D_Calibracion/README.md) para calibrar cero y límites por serie y probar el control experimental de un eje a la vez.
+
 ## Conexionado previsto para el WROOM-32D
 
 ### Driver 1 (A4988, NEMA 1)
@@ -66,4 +68,4 @@ El WROOM se alimenta por USB. Mantener GND común. [Datos eléctricos del L298](
 | UART, aviso de vaso | CAM U0T/TX a GPIO 16 RX del WROOM, más GND común |
 | UART, retorno opcional | GPIO 17 TX del WROOM a CAM U0R/RX. Desconectar el retorno al programar la cámara. |
 
-El firmware del WROOM publicado controla un solo NEMA. Este pinout documenta el montaje completo previsto. Quedan pendientes la adaptación de los dos buses al firmware del WROOM, la integración de la cámara y la prueba conjunta. Los tiempos de llenado y la secuencia neumática se calibrarán en el montaje.
+La prueba original del WROOM controla un solo NEMA. El proyecto de calibración usa los dos buses y permite probar el LQR por eje. Quedan pendientes la validación física del lazo cerrado, la integración de cámara y bomba y la prueba conjunta. Los tiempos de llenado y la secuencia neumática se calibrarán en el montaje.
