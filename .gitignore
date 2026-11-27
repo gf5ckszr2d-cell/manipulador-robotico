@@ -1,0 +1,9 @@
+.pio/
+.venv/
+.vscode/
+build/
+build_*/
+slprj/
+*.slxc
+*.asv
+*.log

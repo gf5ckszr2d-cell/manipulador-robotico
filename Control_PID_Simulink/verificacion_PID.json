@@ -1,0 +1,35 @@
+{
+  "modelo": "Aproximacion diagonal CAD, no identificacion fisica",
+  "metricas": [
+    {
+      "articulacion": 1,
+      "sobreimpulso_porcentaje": 8.52491937697705,
+      "establecimiento_2porciento_s": 5.5851389894211039,
+      "error_final_grados": 0.18106334309325689,
+      "par_maximo_Nm": 0.2
+    },
+    {
+      "articulacion": 2,
+      "sobreimpulso_porcentaje": 12.026920083736432,
+      "establecimiento_2porciento_s": 4.36513898942113,
+      "error_final_grados": 0.11005880767597276,
+      "par_maximo_Nm": 0.026572174318236785
+    }
+  ],
+  "sensibilidad": [
+    {
+      "factor_inercia": 0.5,
+      "error_final_grados": [
+        0.180896942223022,
+        0.099885661885860344
+      ]
+    },
+    {
+      "factor_inercia": 1.5,
+      "error_final_grados": [
+        0.18686280504453734,
+        0.12040788494111609
+      ]
+    }
+  ]
+}
