@@ -7,3 +7,14 @@ slprj/
 *.slxc
 *.asv
 *.log
+__pycache__/
+*.pyc
+config_local.h
+Vision_PC/calib/
+Vision_PC/calibracion_camara.npz
+Vision_PC/mesa_calibracion.json
+Vision_PC/vasos.json
+Vision_PC/camara_ip.txt
+Vision_PC/comparacion_distorsion.jpg
+Vision_PC/bases_generadas/
+Simulacion_Python/figuras/

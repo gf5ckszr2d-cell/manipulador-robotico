@@ -1,0 +1,41 @@
+VISION PC - CONTINUACION DEL PROYECTO
+
+Empezar por ../docs/CONTINUAR_CON_CODEX.md y ../AGENTS.md.
+El robot fisico tiene electronica/mecanica funcionales, pero falta area,
+calibracion y control integrado validados. Esta aplicacion es un prototipo.
+
+Instalar Python y crear .venv en la raiz del repositorio. Instalar:
+  .venv\Scripts\python.exe -m pip install -r Vision_PC\requirements.txt
+Despues abrir INICIAR_DrinkBot.bat o ejecutar drinkbot_vision.py con ese Python.
+No copiar solo esta carpeta sin leer la guia: hay firmware y dependencias.
+
+Camara en misma LAN, imagen accesible. Usar IP manual si drinkbot-cam.local
+no resuelve. Calibrar lente y mesa. Preservar calibracion_camara.npz,
+mesa_calibracion.json y calib/ de la PC existente antes de reemplazar scripts.
+CameraWebServer.ino en esta carpeta es la referencia recibida por ZIP:
+faltan archivos de soporte. Si la camara ya transmite, conservarla;
+si hace falta reconstruirlo, usar el ejemplo COMPLETO del core Espressif,
+identificando antes el modelo de placa real.
+
+Bases ArUco: diccionario 4x4_50; VASO1 IDs10/11, VASO2 IDs12/13.
+Marcadores de 40mm, centros +/-75mm del centro. Si faltan las bases,
+obtener las bases originales o recrearlas segun esquinas_locales del
+programa; imprimir a escala real y medir. No se incluyen bases en este ZIP.
+No detecta automaticamente cualquier vaso sin esas bases.
+
+Para calibrar lente usar el tablero de 9x6 esquinas internas, varias poses,
+sin reflejos. Fijar lente y resolucion despues. El PDF incluido es el material
+recibido; comprobar la escala real si se usa para medidas metricas.
+Para mesa medir posiciones desde el EJE DEL HOMBRO: x frente, y izquierda
+del robot. Medir error en otros puntos antes de enviar ordenes.
+
+La app contiene valores L1_MM/L2_MM=180/160 de ejemplo: ajustarlos a medidas
+reales y al firmware, no asumirlos ciertos. Detectar base no confirma que
+la boquilla este centrada ni que siga habiendo vaso durante la dosificacion.
+
+Primero probar imagen/coordenadas SIN 12V. Despues posicionamiento con bomba
+fisicamente desconectada y tiempo 0, solo tras calibrar e implementar zona
+permitida. El firmware recibido aun activa brevemente bomba con ms=0:
+corregir ese punto antes de ensayar. La GUI inicia su campo de dosis en 3s.
+Para servicio real verificar bomba y caudal aparte.
+Nunca presentar una simulacion o una deteccion como prueba de ciclo completo.

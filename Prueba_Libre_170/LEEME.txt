@@ -1,0 +1,48 @@
+PRUEBA LIBRE DE DOS EJES
+
+Solo prueba de banco; no es el firmware DrinkBot ni LQR.
+Eje1 STEP25 DIR26, encoder SDA21/SCL22.
+Eje2 STEP32 DIR33, encoder SDA13/SCL14.
+Sensores a 3.3V y masa comun. Bomba GPIO27 siempre LOW.
+
+Ambos muestran 170 en la postura inicial: es un desplazamiento de pantalla,
+NO la posicion absoluta ni una orden de moverse hasta 170 grados.
+Los absolutos reales se muestran aparte. Referencia solo en RAM.
+No reutiliza ni modifica calibraciones anteriores.
+
+1. Cargar en ESP32 Dev Module, puerto WROOM (antes COM4). Primero sin 12V.
+2. Monitor serie 115200, terminacion Nueva linea. Revisar los dos encoders.
+3. Para mover se necesita alimentar los drivers; USB no mueve los motores.
+   Comprobar corriente del driver y mecanismo libre antes de aplicar 12V.
+4. Enviar una orden con Enter, y esperar que termine:
+   D / I: eje1, sentidos contrarios, unos 10 grados por orden.
+   R / L: eje2, sentidos contrarios, unos 10 grados por orden.
+   El sentido fisico depende del cableado y orientacion: INV1 o INV2 invierte
+   las teclas de ese eje. El angulo mostrado crece segun el encoder, no segun
+   el nombre derecha/izquierda. La referencia sigue al sensor sobre el cruce
+   0/360 y puede salir del rango 0..360; no mover rapido a mano ni desconectar
+   sensores, porque la cuenta acumulada necesita lecturas continuas.
+   PARO o S + Enter: detener pulsos. POS o E: leer ambos.
+   Z1 / Z2: poner la postura actual en 170 SIN mover, solo con el eje detenido.
+
+No hay limites angulares para ninguno de los ejes. La cuenta continua NO
+demuestra que la mecanica permita vueltas completas. Los topes y cables no
+estan protegidos por finales de carrera en este programa. Antes de cada
+orden debe haber al menos 10 grados libres mas el paso y posible inercia.
+La precision depende del paso; no promete 10.000 grados exactos.
+
+Emite 20 pulsos/s y termina al medir unos 10 grados (umbral 9.7). Detiene
+por perdida de sensor del eje activo, salto de lectura, cambio contrario
+al sentido inicialmente observado, 8 pulsos sin avance detectable,
+160 pulsos totales, 8 segundos o retraso excesivo del ciclo.
+No exige saber la reduccion; con micropasos muy finos puede detenerse antes
+por esos limites de prueba. No aumentarlos sin verificar la transmision.
+No valida que el movimiento fisico corresponda a la tecla: comprobar primero
+con motor desacoplado si no hay margen suficiente para un ensayo de 10 grados.
+
+ENABLE a GND deja corriente en los motores al parar. PARO es software, no
+corta energia: mantener accesible el corte fisico. No tocar conexiones de
+bobinas con 12V presentes. Si se pierde un sensor, su referencia deja de
+ser valida y exige Z1/Z2 con postura segura o reinicio, sin movimiento automatico.
+
+Pendiente de prueba fisica. Compilar no valida funcionamiento del montaje.

@@ -1,0 +1,2 @@
+# Los PDF pueden contener solo bytes ASCII: impedir normalizacion CRLF.
+*.pdf binary

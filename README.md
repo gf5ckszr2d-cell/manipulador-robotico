@@ -2,16 +2,49 @@
 
 Código de banco para un SCARA neumático con dos motores paso a paso, cámara y bomba. Este repositorio incluye el material de programación y simulación.
 
-## Para abrirlo en la laptop
+**Empezar aquí:** [Continuar con Codex en la PC del robot](docs/CONTINUAR_CON_CODEX.md).
+
+Al 27/11/2026 el usuario confirma electrónica y mecánica funcionales, pero
+**faltan delimitar el área y validar el control integrado**. Este repositorio
+es un traspaso de contexto, pruebas y prototipos: no basta con clonar y cargar
+para operar automáticamente. Ver [estado real](docs/ESTADO_REAL.md),
+[conexiones actuales](docs/CONEXIONES.md), [mediciones pendientes](docs/mediciones.example.json)
+y [control y validación](docs/CONTROL_Y_VALIDACION.md). Codex debe leer [AGENTS.md](AGENTS.md).
+
+| Carpeta | Uso |
+|---|---|
+| `Prueba_Dos_Encoders` | Solo lectura, sin 12 V; mapeo actual |
+| `Prueba_Posicion_Actual` | Ensayo manual de unos 10° desde el ángulo real; sin límites, no para vasos |
+| `WROOM_32D_Calibracion` | Código original para calibrar; adaptar mapeo antes de usar, memoria `scara-v1` |
+| `WROOM_32D_DrinkBot` | Prototipo recibido por ZIP, sin control integrado validado; adaptar antes de usar |
+| `Vision_PC/CameraWebServer.ino` | Referencia de cámara incompleta; completar desde ejemplo oficial si hace falta |
+| `Vision_PC` | Detección de bases ArUco, calibración de lente/mesa y envío de destinos |
+| `Simulacion_Python` | Simulaciones, no validación física |
+
+La cámara localiza bases de vasos; todavía no hay seguimiento visual de la
+boquilla, tabla multipunto medida, planificación de colisiones ni agarre
+documentado. Pasos = mando; encoders = medida; cámara = destinos visuales.
+Conservar calibraciones locales y no subir claves WiFi.
+
+**Alcance de este commit:** información y avances para que la amiga continúe
+con su Codex junto al robot. No se desarrolla aquí el controlador final.
+La tabla de conexiones de abajo refleja el montaje actual, pero los
+programas originales de calibración y vasos todavía usan el mapeo antiguo:
+hay que adaptarlos y recalibrar. No ejecutar esos programas por asumir
+que clonar el repositorio deja listo el robot.
+
+## Pruebas anteriores (contexto histórico)
 
 - **WROOM-32D (placa elegida):** abrir la carpeta `Prueba_WROOM_32D` en VS Code con PlatformIO y seleccionar `wroom32d`. Prueba física verificada con un NEMA, STEP en GPIO 25 y DIR en GPIO 26. Usar D/I en el monitor a 115200. En esta PC fue COM5; el puerto de la laptop puede ser distinto.
 - **ESP32-C3 anterior:** abrir `Prueba_ESP32_C3` para los perfiles `lazo_abierto`, `lazo_cerrado` y el emisor de prueba `cam_prueba`. Los dos perfiles nuevos y el ejemplo de cámara compilaron; su integración física sigue pendiente. El perfil cerrado de la C3 espera un TCA9548A.
 - **Simulink:** abrir `Control_PID_Simulink/DrinkBot_PID_Basico.slx` desde MATLAB R2024b y pulsar Run. También se puede ejecutar `abrir_pid_drinkbot` desde esa carpeta. Es la simulación de dos PID con una planta aproximada. El modelo acoplado `Prueba_ESP32_C3/modelo_scara.m` es una función MATLAB separada y no carga automáticamente en el diagrama. No hay LQR ajustado al robot.
 - `Calculo_Dinamica/resultados.json` conserva solo la muestra de inercia que necesita el script para regenerar el SLX.
 
-**Prueba con dos encoders y LQR:** abre [WROOM_32D_Calibracion](WROOM_32D_Calibracion/README.md) para calibrar cero y límites por serie y probar el control experimental de un eje a la vez.
+**Calibración original con dos encoders:** [WROOM_32D_Calibracion](WROOM_32D_Calibracion/README.md) conserva código/documentación anteriores. Adaptar la asociación de sensores según esta guía antes de usarlo. El LQR incluido es experimental y no está validado sobre el robot.
 
-## Conexionado previsto para el WROOM-32D
+<a id="conexionado-previsto-para-el-wroom-32d"></a>
+
+## Conexionado del WROOM-32D (corrección de encoders aplicada)
 
 ### Driver 1 (A4988, NEMA 1)
 
@@ -43,8 +76,8 @@ Colocar un condensador electrolítico de al menos 47 µF junto a VMOT y GND de c
 
 | Dispositivo | SDA | SCL | Alimentación |
 |---|---|---|---|
-| Encoder 1, I²C 0 | GPIO 13 | GPIO 14 | 3V3 y GND |
-| Encoder 2, I²C 1 | GPIO 21 | GPIO 22 | 3V3 y GND |
+| Eje 1, I²C 1 (`Wire1`) | GPIO 21 | GPIO 22 | 3V3 y GND |
+| Eje 2, I²C 0 (`Wire`) | GPIO 13 | GPIO 14 | 3V3 y GND |
 
 Cada AS5600 tiene dirección 0x36. Mantener los buses separados y usar pull-ups a 3,3 V en ambos buses. Si los módulos no las incluyen, usar 4,7 kΩ por línea como punto de partida para cables cortos. OUT queda libre en ambos módulos. [Dos buses I²C del ESP32](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-reference/peripherals/i2c.html).
 
@@ -60,7 +93,10 @@ Cada AS5600 tiene dirección 0x36. Mantener los buses separados y usar pull-ups 
 
 El WROOM se alimenta por USB. Mantener GND común. [Datos eléctricos del L298](https://www.st.com/resource/en/datasheet/cd00000240.pdf).
 
-### ESP32-CAM
+### ESP32-CAM: alternativas históricas
+
+La ruta actual de vasos usa **WiFi + PC + HTTP al WROOM**. No requiere las
+conexiones UART/ESP-NOW de la tabla siguiente. Ver la guía de continuación.
 
 | Enlace | Conexión |
 |---|---|

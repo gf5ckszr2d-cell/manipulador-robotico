@@ -1,0 +1,66 @@
+CONTROL DOS EJES - ENCODERS INTERCAMBIADOS
+
+Eje 1: STEP25 DIR26, encoder SDA21 SCL22.
+Eje 2: STEP32 DIR33, encoder SDA13 SCL14.
+Monitor serie 115200, terminacion Nueva linea (o Ambos NL y CR).
+Arranca desarmado y con bomba GPIO27 apagada. No usa WiFi.
+
+1. CON 12 V APAGADOS: cargar el .ino, comprobar lecturas de ambos encoders.
+   Mover suavemente a mano solo si el mecanismo lo permite; no forzar.
+   En la postura que quieras considerar cero, enviar por separado:
+   CERO 1
+   CERO 2
+   CERO borra los limites previos de ese eje en RAM.
+
+2. FIJAR LIMITES REALES: para cada eje, llevarlo a una posicion segura cerca
+   del extremo de menor lectura relativa y enviar MIN 1 (o MIN 2).
+   Llevar al extremo seguro de mayor lectura relativa y enviar MAX 1 (o MAX 2).
+   No usar el tope mecanico como extremo: dejar holgura.
+   Tambien admite MIN n valor y MAX n valor en grados relativos al cero.
+   Revisar con POS. Se exige rango dentro de -170..170 grados y ancho mayor
+   de 6 grados. El cero debe permitir representar todo el recorrido sin cruzar
+   -180/+180. No hay conteo de vueltas ni finales de carrera en este programa.
+   Volver a una postura interior antes de energizar.
+
+3. CON MOTOR LIBRE DE OBSTACULOS: ajustar corriente y comprobar cableado
+   antes de encender 12 V. PULSO 1 + emite UN paso para medir el sentido;
+   es una excepcion de calibracion SIN proteccion por limites, solo desarmado.
+   Usarlo lejos de topes. El monitor recomienda SIGNO 1 + o SIGNO 1 -.
+   Introducir la recomendacion. Repetir PULSO 2 + y SIGNO 2 ... para el eje 2.
+   Si no confirma movimiento o el iman no es valido, no armar.
+   SIGNO hace que el mando positivo incremente el angulo del encoder.
+
+4. Configurar PASO n grados_por_pulso con la transmision REAL:
+   360 / (pasos_motor_por_vuelta * micropasos * reduccion).
+   Ejemplo SOLO si es motor de 200 pasos, paso completo y reduccion 4:1:
+   PASO 1 0.45
+   PASO 2 0.45
+   Sin reduccion, motor de 200 pasos y paso completo: 1.8 grados/pulso.
+   El programa acepta de 0.1 a 1.8. Debe coincidir con lo medido por encoder.
+   No asumir estos ejemplos si el montaje es diferente.
+
+5. ARMAR 1 y ARMAR 2. Despues, cada orden individual:
+   D: eje 1 +10 grados desde la posicion medida al recibir la orden.
+   I: eje 1 -10 grados.
+   R: eje 2 +10 grados.
+   L: eje 2 -10 grados.
+   El sentido fisico derecha/izquierda depende de la orientacion del sensor;
+   comprobarlo en la prueba. No confundirlo con el signo electrico del driver.
+   El angulo final tiene tolerancia acorde al paso; no es exactamente 10.000.
+   Solo un eje se mueve a la vez. No encola ordenes. Si faltan 10 grados mas
+   el margen de 3 grados hasta el limite, rechaza la orden completa.
+   POS: posiciones. PARO: detiene pulsos y desarma ambos ejes.
+   Durante movimiento usar POS o PARO. No repetir comandos automaticamente.
+
+GUARDAR n guarda cero, limites y signo en un espacio separado llamado
+jog10-cruzado. No modifica la calibracion scara-v1 del firmware original.
+Tras reiniciar deben volver a confirmarse SIGNO y PASO y armarse los ejes.
+
+Hay paradas por fallo de encoder, sentido contrario, ausencia de movimiento,
+limites, retraso del lazo y tiempo maximo. Son controles por software: ENABLE
+a GND mantiene los motores energizados incluso despues de PARO. Mantener
+accesible el corte fisico de alimentacion. No conectar/desconectar bobinas
+con los 12 V encendidos. Este programa no acciona bomba ni camara.
+
+El control procede del LQR experimental de calibracion del repositorio.
+La compilacion no valida el comportamiento fisico; requiere prueba de banco.

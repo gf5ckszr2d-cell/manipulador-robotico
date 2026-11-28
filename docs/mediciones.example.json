@@ -1,0 +1,43 @@
+{
+  "estado": "PLANTILLA: completar midiendo, no usar null ni ejemplos para operar",
+  "fecha": null,
+  "longitud_hombro_codo_mm": null,
+  "longitud_codo_punto_servicio_mm": null,
+  "offset_boquilla_mm": null,
+  "eje1": {
+    "step": 25, "dir": 26, "sda": 21, "scl": 22,
+    "pasos_motor_vuelta": null, "micropasos": null, "reduccion": null,
+    "grados_articulacion_por_pulso": null,
+    "cero_absoluto_encoder_grados": null,
+    "min_relativo_seguro_grados": null, "max_relativo_seguro_grados": null,
+    "signo_dir_a_relativo": null, "sentido_relativo_a_cinematica": null,
+    "offset_cinematico_grados": null
+  },
+  "eje2": {
+    "step": 32, "dir": 33, "sda": 13, "scl": 14,
+    "pasos_motor_vuelta": null, "micropasos": null, "reduccion": null,
+    "grados_articulacion_por_pulso": null,
+    "cero_absoluto_encoder_grados": null,
+    "min_relativo_seguro_grados": null, "max_relativo_seguro_grados": null,
+    "signo_dir_a_relativo": null, "sentido_relativo_a_cinematica": null,
+    "offset_cinematico_grados": null
+  },
+  "zona_uso": {
+    "origen": "eje de hombro", "x": "frente", "y": "izquierda del robot",
+    "poligono_permitido_mm": null, "obstaculos_y_margenes_mm": null,
+    "trayectorias_verificadas": [], "altura_plano_bases_mm": null,
+    "altura_boquilla_mm": null
+  },
+  "camara": {
+    "modelo_placa": null, "puerto_usb": null, "ip": null,
+    "resolucion": null, "lente_calibrada": false, "mesa_calibrada": false,
+    "marca_boquilla_visible": false, "error_puntos_validacion_mm": null
+  },
+  "bomba": {
+    "ena": 27, "modelo": null, "tension_v": null, "corriente_a": null,
+    "jumper_ena_retirado": null, "logica_l298n_verificada": false,
+    "caudal_ml_s": null, "tiempo_dosis_ms": null, "prueba_realizada": false
+  },
+  "valvula": {"pin": null, "modelo": null, "polaridad": null},
+  "objetivo": "Confirmar si servir sobre vaso o tomarlo con algun actuador no documentado"
+}
